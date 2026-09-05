@@ -143,6 +143,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(locationToolsEnabled: value));
   void setAutoCollapseThinking(bool value) =>
       _update(state.copyWith(autoCollapseThinking: value));
+  void setServerTimeoutSeconds(int value) =>
+      _update(state.copyWith(serverTimeoutSeconds: value));
 
   void addSavedMcpIntegration(McpIntegration integration) {
     final current = List<McpIntegration>.from(state.savedMcpIntegrations);

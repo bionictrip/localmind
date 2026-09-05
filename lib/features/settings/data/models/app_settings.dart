@@ -60,6 +60,7 @@ class AppSettings {
   final bool calendarToolsEnabled;
   final bool locationToolsEnabled;
   final bool autoCollapseThinking;
+  final int serverTimeoutSeconds;
   final List<McpIntegration> savedMcpIntegrations;
 
   AppSettings({
@@ -110,6 +111,7 @@ class AppSettings {
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
     this.autoCollapseThinking = false,
+    this.serverTimeoutSeconds = 300,
     this.savedMcpIntegrations = const [],
   });
 
@@ -161,6 +163,7 @@ class AppSettings {
     bool? calendarToolsEnabled,
     bool? locationToolsEnabled,
     bool? autoCollapseThinking,
+    int? serverTimeoutSeconds,
     List<McpIntegration>? savedMcpIntegrations,
   }) {
     return AppSettings(
@@ -234,6 +237,7 @@ class AppSettings {
       calendarToolsEnabled: calendarToolsEnabled ?? this.calendarToolsEnabled,
       locationToolsEnabled: locationToolsEnabled ?? this.locationToolsEnabled,
       autoCollapseThinking: autoCollapseThinking ?? this.autoCollapseThinking,
+      serverTimeoutSeconds: serverTimeoutSeconds ?? this.serverTimeoutSeconds,
       savedMcpIntegrations: savedMcpIntegrations ?? this.savedMcpIntegrations,
     );
   }
@@ -287,6 +291,7 @@ class AppSettings {
       'calendarToolsEnabled': calendarToolsEnabled,
       'locationToolsEnabled': locationToolsEnabled,
       'autoCollapseThinking': autoCollapseThinking,
+      'serverTimeoutSeconds': serverTimeoutSeconds,
       'savedMcpIntegrations': savedMcpIntegrations
           .map((i) => i.toJson())
           .toList(),
@@ -344,6 +349,7 @@ class AppSettings {
       calendarToolsEnabled: map['calendarToolsEnabled'] ?? false,
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
+      serverTimeoutSeconds: map['serverTimeoutSeconds']?.toInt() ?? 300,
       savedMcpIntegrations: _parseSavedMcpIntegrations(
         map['savedMcpIntegrations'],
       ),

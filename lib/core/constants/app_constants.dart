@@ -10,7 +10,8 @@ class AppConstants {
   static const int defaultContextLength = 4096;
 
   static const int connectionTimeoutMs = 5000;
-  static const int receiveTimeoutMs = 60000;
+  static const int defaultServerTimeoutSeconds = 300;
+  static const int receiveTimeoutMs = defaultServerTimeoutSeconds * 1000;
 
   static const String serversBox = 'servers';
   static const String messagesBox = 'messages';

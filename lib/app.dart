@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'l10n/app_localizations.dart';
 
+import 'core/components/app_sizes.dart';
 import 'core/models/enums.dart';
 import 'core/providers/app_providers.dart';
 import 'core/routes/app_routes.dart';
@@ -314,6 +315,9 @@ class AppShell extends ConsumerWidget {
         final isDesktop = breakpoint >= ShadTheme.of(context).breakpoints.md;
 
         if (isDesktop) {
+          final isSidebarCollapsed = ref.watch(sidebarCollapsedProvider);
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+
           return Scaffold(
             body: PopScope(
               // Always intercept back — never let it silently exit the
@@ -322,22 +326,44 @@ class AppShell extends ConsumerWidget {
               canPop: false,
               onPopInvokedWithResult: (didPop, _) {
                 if (didPop) return;
+                if (isSidebarCollapsed && isHome && !hasActiveChat) {
+                  ref
+                      .read(sidebarCollapsedProvider.notifier)
+                      .setCollapsed(false);
+                  return;
+                }
                 handleBack();
               },
               child: Row(
                 children: [
-                  const SidebarWidget(),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: isDark
-                        ? const Color(0xFF1A1A1A)
-                        : const Color(0xFFE5E5E5),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOutCubic,
+                    width: isSidebarCollapsed ? 0 : AppSizes.sidebarWidth,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        minWidth: AppSizes.sidebarWidth,
+                        maxWidth: AppSizes.sidebarWidth,
+                        alignment: isRtl
+                            ? Alignment.topRight
+                            : Alignment.topLeft,
+                        child: const SidebarWidget(),
+                      ),
+                    ),
                   ),
+                  if (!isSidebarCollapsed)
+                    VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      color: isDark
+                          ? const Color(0xFF1A1A1A)
+                          : const Color(0xFFE5E5E5),
+                    ),
                   Expanded(child: child),
                 ],
               ),
             ),
+            drawer: isSidebarCollapsed ? const ConversationDrawer() : null,
           );
         }
 

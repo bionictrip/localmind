@@ -200,3 +200,25 @@ class SettingsNotifier extends Notifier<AppSettings> {
 final packageInfoProvider = FutureProvider<PackageInfo>((ref) async {
   return PackageInfo.fromPlatform();
 });
+
+final sidebarCollapsedProvider =
+    NotifierProvider<SidebarCollapsedNotifier, bool>(() {
+  return SidebarCollapsedNotifier();
+});
+
+class SidebarCollapsedNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return prefs.getBool('sidebar_collapsed') ?? false;
+  }
+
+  void toggle() {
+    setCollapsed(!state);
+  }
+
+  void setCollapsed(bool collapsed) {
+    state = collapsed;
+    ref.read(sharedPreferencesProvider).setBool('sidebar_collapsed', collapsed);
+  }
+}

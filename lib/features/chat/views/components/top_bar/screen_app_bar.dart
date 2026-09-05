@@ -112,10 +112,28 @@ class ScreenAppBar extends ConsumerWidget {
               builder: (context, breakpoint) {
                 final isDesktop =
                     breakpoint >= ShadTheme.of(context).breakpoints.md;
-                if (isDesktop) return const SizedBox.shrink();
+                final isCollapsed = ref.watch(sidebarCollapsedProvider);
+                if (isDesktop && !isCollapsed) return const SizedBox.shrink();
+
+                final isRtl = Directionality.of(context) == TextDirection.rtl;
                 return IconButton(
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMenu01),
-                  onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
+                  icon: HugeIcon(
+                    icon: isDesktop
+                        ? (isRtl
+                            ? HugeIcons.strokeRoundedSidebarLeft
+                            : HugeIcons.strokeRoundedSidebarRight)
+                        : HugeIcons.strokeRoundedMenu01,
+                  ),
+                  tooltip: isDesktop ? 'Expand sidebar' : null,
+                  onPressed: () {
+                    if (isDesktop) {
+                      ref
+                          .read(sidebarCollapsedProvider.notifier)
+                          .setCollapsed(false);
+                    } else {
+                      Scaffold.maybeOf(context)?.openDrawer();
+                    }
+                  },
                 );
               },
             ),

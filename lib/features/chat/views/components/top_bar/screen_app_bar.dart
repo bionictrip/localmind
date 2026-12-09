@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:auto_size_text_plus/auto_size_text_plus.dart';
 import 'package:localmind/core/models/enums.dart';
+import 'package:localmind/core/providers/app_providers.dart';
 import 'package:localmind/core/theme/colors.dart';
 import 'package:localmind/l10n/app_localizations.dart';
 import 'package:localmind/core/services/export_choice_dialog.dart';
@@ -110,11 +111,31 @@ class ScreenAppBar extends ConsumerWidget {
               builder: (context, breakpoint) {
                 final isDesktop =
                     breakpoint >= ShadTheme.of(context).breakpoints.md;
-                if (isDesktop) return const SizedBox.shrink();
+                final isCollapsed = isDesktop
+                    ? ref.watch(sidebarCollapsedProvider)
+                    : false;
+                if (isDesktop && !isCollapsed) return const SizedBox.shrink();
+
+                final isRtl = Directionality.of(context) == TextDirection.rtl;
                 return IconButton(
                   key: const ValueKey('chat_drawer_button'),
-                  icon: const HugeIcon(icon: HugeIcons.strokeRoundedMenu01),
-                  onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
+                  icon: HugeIcon(
+                    icon: isDesktop
+                        ? (isRtl
+                              ? HugeIcons.strokeRoundedSidebarLeft
+                              : HugeIcons.strokeRoundedSidebarRight)
+                        : HugeIcons.strokeRoundedMenu01,
+                  ),
+                  tooltip: isDesktop ? 'Expand sidebar' : null,
+                  onPressed: () {
+                    if (isDesktop) {
+                      ref
+                          .read(sidebarCollapsedProvider.notifier)
+                          .setCollapsed(false);
+                    } else {
+                      Scaffold.maybeOf(context)?.openDrawer();
+                    }
+                  },
                 );
               },
             ),

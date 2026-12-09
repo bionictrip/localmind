@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'l10n/app_localizations.dart';
 
+import 'core/components/app_sizes.dart';
 import 'core/models/enums.dart';
 import 'core/providers/app_providers.dart';
 import 'core/routes/app_routes.dart';
@@ -379,35 +380,58 @@ class _AppShellState extends ConsumerState<AppShell> {
     _hasActiveChat = ref.watch(conv.activeConversationProvider) != null;
     final hasOverride = ShellBackOverride.maybeOf(context) != null;
 
-    // On the empty home screen with the drawer closed, Back is left to the
-    // OS so it leaves the app (with the predictive-back animation).
-    final shellChild = ShellBackPolicy(
-      interceptsAll: hasOverride || _isDrawerOpen,
-      interceptsRoot: !_isHome || _hasActiveChat,
-      onBack: _handleBack,
-      child: widget.child,
-    );
-
     return ShadResponsiveBuilder(
       builder: (context, breakpoint) {
         final isDesktop = breakpoint >= ShadTheme.of(context).breakpoints.md;
+        final isSidebarCollapsed = isDesktop
+            ? ref.watch(sidebarCollapsedProvider)
+            : false;
+        final isRtl = Directionality.of(context) == TextDirection.rtl;
+        final hasOpenDrawer =
+            _isDrawerOpen && (!isDesktop || isSidebarCollapsed);
+
+        // On the empty home screen with the drawer closed, Back is left to the
+        // OS so it leaves the app (with the predictive-back animation).
+        final shellChild = ShellBackPolicy(
+          interceptsAll: hasOverride || hasOpenDrawer,
+          interceptsRoot: !_isHome || _hasActiveChat,
+          onBack: _handleBack,
+          child: widget.child,
+        );
 
         if (isDesktop) {
           return Scaffold(
             key: _scaffoldKey,
             body: Row(
               children: [
-                const SidebarWidget(),
-                VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: isDark
-                      ? const Color(0xFF1A1A1A)
-                      : const Color(0xFFE5E5E5),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOutCubic,
+                  width: isSidebarCollapsed ? 0 : AppSizes.sidebarWidth,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      minWidth: AppSizes.sidebarWidth,
+                      maxWidth: AppSizes.sidebarWidth,
+                      alignment: isRtl
+                          ? Alignment.topRight
+                          : Alignment.topLeft,
+                      child: const SidebarWidget(),
+                    ),
+                  ),
                 ),
+                if (!isSidebarCollapsed)
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: isDark
+                        ? const Color(0xFF1A1A1A)
+                        : const Color(0xFFE5E5E5),
+                  ),
                 Expanded(child: shellChild),
               ],
             ),
+            drawer: isSidebarCollapsed ? const ConversationDrawer() : null,
+            onDrawerChanged: (isOpen) => setState(() => _isDrawerOpen = isOpen),
           );
         }
 

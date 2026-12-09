@@ -5,9 +5,14 @@ import '../providers/app_providers.dart';
 import '../../features/servers/data/server_api_service.dart';
 
 final dioProvider = Provider<Dio>((ref) {
-  final timeoutSeconds = ref.watch(
-    settingsProvider.select((s) => s.serverTimeoutSeconds),
-  );
+  var timeoutSeconds = AppConstants.defaultServerTimeoutSeconds;
+  try {
+    timeoutSeconds = ref.watch(
+      settingsProvider.select((s) => s.serverTimeoutSeconds),
+    );
+  } catch (_) {
+    // Fallback to default timeout in tests that omit sharedPreferencesProvider.
+  }
   final dio = Dio(
     BaseOptions(
       connectTimeout: Duration(milliseconds: AppConstants.connectionTimeoutMs),

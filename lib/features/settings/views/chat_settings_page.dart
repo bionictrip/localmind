@@ -29,6 +29,18 @@ class ChatSettingsPage extends ConsumerWidget {
             value: settings.streamingEnabled,
             onChanged: notifier.setStreamingEnabled,
           ),
+          SliderSetting(
+            label: 'Server Timeout',
+            value: settings.serverTimeoutSeconds.toDouble(),
+            min: 30.0,
+            max: 900.0,
+            divisions: 29,
+            description:
+                'Maximum time in seconds to wait for a model response before timing out',
+            onChanged: (value) =>
+                notifier.setServerTimeoutSeconds(value.toInt()),
+            valueFormat: (value) => '${value.toInt()}s',
+          ),
           ToggleSetting(
             label: l10n.auto_generate_titles,
             value: settings.autoGenerateTitle,

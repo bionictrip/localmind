@@ -33,18 +33,23 @@ final chatServiceProvider = Provider<ChatService?>((ref) {
   );
   final settings = ref.watch(
     settingsProvider.select(
-      (s) => (s.imageCompressionEnabled, s.imageCompressionLevel),
+      (s) => (
+        s.imageCompressionEnabled,
+        s.imageCompressionLevel,
+        s.serverTimeoutSeconds,
+      ),
     ),
   );
   final service = createChatServiceForServer(
     server: server,
-    dio: ref.read(dioProvider),
+    dio: ref.watch(dioProvider),
     onDeviceGemmaService: ref.read(onDeviceGemmaServiceProvider),
     onDeviceLlamaService: ref.read(onDeviceLlamaServiceProvider),
     onDeviceMlxService: ref.read(onDeviceMlxServiceProvider),
     loadedOnDeviceRuntime: loadedRuntime,
     imageCompressionEnabled: settings.$1,
     imageCompressionLevel: settings.$2,
+    timeoutSeconds: settings.$3,
   );
 
   ref.onDispose(() {
@@ -74,6 +79,7 @@ final chatServiceFactoryProvider = Provider<ChatService? Function(Server)>((
       onDeviceMlxService: ref.read(onDeviceMlxServiceProvider),
       imageCompressionEnabled: settings.imageCompressionEnabled,
       imageCompressionLevel: settings.imageCompressionLevel,
+      timeoutSeconds: settings.serverTimeoutSeconds,
     );
   };
 });
@@ -99,6 +105,7 @@ ChatService createChatServiceForServer({
   OnDeviceModelRuntime? loadedOnDeviceRuntime,
   bool imageCompressionEnabled = true,
   ImageCompressionLevel imageCompressionLevel = ImageCompressionLevel.medium,
+  int timeoutSeconds = 300,
 }) {
   if (server.isOnDevice) {
     if (loadedOnDeviceRuntime == OnDeviceModelRuntime.llamaCpp) {
@@ -115,6 +122,7 @@ ChatService createChatServiceForServer({
       onDeviceGemma: onDeviceGemmaService,
       imageCompressionEnabled: imageCompressionEnabled,
       imageCompressionLevel: imageCompressionLevel,
+      timeoutSeconds: timeoutSeconds,
     );
   }
 
@@ -123,6 +131,7 @@ ChatService createChatServiceForServer({
     dio,
     imageCompressionEnabled: imageCompressionEnabled,
     imageCompressionLevel: imageCompressionLevel,
+    timeoutSeconds: timeoutSeconds,
   );
 }
 

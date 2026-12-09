@@ -44,6 +44,7 @@ abstract class ChatService {
     OnDeviceGemmaService? onDeviceGemma,
     bool imageCompressionEnabled = true,
     ImageCompressionLevel imageCompressionLevel = ImageCompressionLevel.medium,
+    int timeoutSeconds = 300,
   }) {
     switch (type) {
       case ServerType.lmStudio:
@@ -62,6 +63,7 @@ abstract class ChatService {
           dio,
           imageCompressionEnabled: imageCompressionEnabled,
           imageCompressionLevel: imageCompressionLevel,
+          timeoutSeconds: timeoutSeconds,
         );
       case ServerType.ollama:
       case ServerType.ollamaCloud:
@@ -75,6 +77,7 @@ abstract class ChatService {
           dio,
           imageCompressionEnabled: imageCompressionEnabled,
           imageCompressionLevel: imageCompressionLevel,
+          timeoutSeconds: timeoutSeconds,
         );
       case ServerType.onDevice:
         if (onDeviceGemma == null) {
@@ -695,6 +698,7 @@ class OpenAICompatibleChatService implements ChatService {
   final Dio _dio;
   final bool imageCompressionEnabled;
   final ImageCompressionLevel imageCompressionLevel;
+  final int timeoutSeconds;
   CancelToken? _cancelToken;
   Timer? _timeoutTimer;
 
@@ -702,6 +706,7 @@ class OpenAICompatibleChatService implements ChatService {
     this._dio, {
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
+    this.timeoutSeconds = 300,
   });
 
   @override
@@ -782,7 +787,7 @@ class OpenAICompatibleChatService implements ChatService {
       bool timeoutTriggered = false;
 
       // Start timeout timer
-      _timeoutTimer = Timer(const Duration(seconds: 45), () {
+      _timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
         timeoutTriggered = true;
       });
 
@@ -1231,6 +1236,7 @@ class OpenRouterChatService implements ChatService {
   final Dio _dio;
   final bool imageCompressionEnabled;
   final ImageCompressionLevel imageCompressionLevel;
+  final int timeoutSeconds;
   CancelToken? _cancelToken;
   Timer? _timeoutTimer;
 
@@ -1238,6 +1244,7 @@ class OpenRouterChatService implements ChatService {
     this._dio, {
     this.imageCompressionEnabled = true,
     this.imageCompressionLevel = ImageCompressionLevel.medium,
+    this.timeoutSeconds = 300,
   });
 
   @override
@@ -1314,7 +1321,7 @@ class OpenRouterChatService implements ChatService {
       bool timeoutTriggered = false;
 
       // Start timeout timer
-      _timeoutTimer = Timer(const Duration(seconds: 45), () {
+      _timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
         timeoutTriggered = true;
       });
 

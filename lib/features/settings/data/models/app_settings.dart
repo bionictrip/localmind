@@ -90,6 +90,7 @@ class AppSettings {
   final bool calendarToolsEnabled;
   final bool locationToolsEnabled;
   final bool autoCollapseThinking;
+  final int serverTimeoutSeconds;
 
   /// Whether the composer shows the live "processing prompt / generating"
   /// indicator and the per-chat prompts-processed chip.
@@ -175,6 +176,7 @@ class AppSettings {
     this.calendarToolsEnabled = false,
     this.locationToolsEnabled = false,
     this.autoCollapseThinking = false,
+    this.serverTimeoutSeconds = 300,
     this.showPromptProcessingIndicator = true,
     this.sendTemperature = true,
     this.sendTopP = true,
@@ -244,6 +246,7 @@ class AppSettings {
     bool? calendarToolsEnabled,
     bool? locationToolsEnabled,
     bool? autoCollapseThinking,
+    int? serverTimeoutSeconds,
     bool? showPromptProcessingIndicator,
     bool? sendTemperature,
     bool? sendTopP,
@@ -342,6 +345,7 @@ class AppSettings {
       calendarToolsEnabled: calendarToolsEnabled ?? this.calendarToolsEnabled,
       locationToolsEnabled: locationToolsEnabled ?? this.locationToolsEnabled,
       autoCollapseThinking: autoCollapseThinking ?? this.autoCollapseThinking,
+      serverTimeoutSeconds: serverTimeoutSeconds ?? this.serverTimeoutSeconds,
       showPromptProcessingIndicator:
           showPromptProcessingIndicator ?? this.showPromptProcessingIndicator,
       sendTemperature: sendTemperature ?? this.sendTemperature,
@@ -415,6 +419,7 @@ class AppSettings {
       'calendarToolsEnabled': calendarToolsEnabled,
       'locationToolsEnabled': locationToolsEnabled,
       'autoCollapseThinking': autoCollapseThinking,
+      'serverTimeoutSeconds': serverTimeoutSeconds,
       'showPromptProcessingIndicator': showPromptProcessingIndicator,
       'sendTemperature': sendTemperature,
       'sendTopP': sendTopP,
@@ -496,6 +501,7 @@ class AppSettings {
       calendarToolsEnabled: map['calendarToolsEnabled'] ?? false,
       locationToolsEnabled: map['locationToolsEnabled'] ?? false,
       autoCollapseThinking: map['autoCollapseThinking'] ?? false,
+      serverTimeoutSeconds: (map['serverTimeoutSeconds'] as num?)?.toInt() ?? 300,
       showPromptProcessingIndicator:
           map['showPromptProcessingIndicator'] ?? true,
       sendTemperature: map['sendTemperature'] ?? true,

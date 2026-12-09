@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../constants/app_constants.dart';
+import '../providers/app_providers.dart';
 import '../../features/servers/data/server_api_service.dart';
 
 final dioProvider = Provider<Dio>((ref) {
+  final timeoutSeconds = ref.watch(
+    settingsProvider.select((s) => s.serverTimeoutSeconds),
+  );
   final dio = Dio(
     BaseOptions(
       connectTimeout: Duration(milliseconds: AppConstants.connectionTimeoutMs),
-      receiveTimeout: Duration(milliseconds: AppConstants.receiveTimeoutMs),
+      receiveTimeout: Duration(seconds: timeoutSeconds),
     ),
   );
   dio.interceptors.add(RedirectInterceptor(dio));

@@ -193,6 +193,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       _update(state.copyWith(locationToolsEnabled: value));
   void setAutoCollapseThinking(bool value) =>
       _update(state.copyWith(autoCollapseThinking: value));
+  void setServerTimeoutSeconds(int value) =>
+      _update(state.copyWith(serverTimeoutSeconds: value));
   void setSendTemperature(bool value) =>
       _update(state.copyWith(sendTemperature: value));
   void setSendTopP(bool value) => _update(state.copyWith(sendTopP: value));
